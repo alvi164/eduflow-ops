@@ -1,0 +1,91 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EduFlow AssessmentOps</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <img src="/logo.svg" alt="" class="brand-mark" width="40" height="40">
+        <div>
+          <h1>EduFlow AssessmentOps</h1>
+          <p>Assessment generation, review, and export</p>
+        </div>
+      </div>
+      <div class="server-status" id="server-status">Checking server</div>
+    </header>
+
+    <main class="workspace">
+      <aside class="intake-panel">
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>Intake</h2>
+            <button type="button" class="icon-button" id="refresh-packs" title="Refresh packs" aria-label="Refresh packs">&#8635;</button>
+          </div>
+          <form id="generate-form" class="stack">
+            <label>
+              Subject
+              <input name="subject" autocomplete="off" required value="Physics">
+            </label>
+            <label>
+              Grade
+              <input name="grade" autocomplete="off" required value="SSC">
+            </label>
+            <label>
+              Questions
+              <input name="questionCount" type="number" min="3" max="30" value="8" required>
+            </label>
+            <div class="difficulty-grid" aria-label="Difficulty mix">
+              <label>
+                Easy
+                <input name="easy" type="number" min="0" max="100" value="40">
+              </label>
+              <label>
+                Medium
+                <input name="medium" type="number" min="0" max="100" value="40">
+              </label>
+              <label>
+                Hard
+                <input name="hard" type="number" min="0" max="100" value="20">
+              </label>
+            </div>
+            <label>
+              Lesson material
+              <textarea name="sourceText" required minlength="80" rows="9">Newton's laws describe how objects move when forces act on them. Inertia explains why objects resist changes in motion. Force equals mass multiplied by acceleration, and every action has an equal and opposite reaction. These ideas help solve problems involving motion, friction, weight, and balanced or unbalanced forces.</textarea>
+            </label>
+            <button type="submit" class="primary-button" id="generate-button">Generate Pack</button>
+          </form>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>Packs</h2>
+            <span class="count-pill" id="pack-count">0</span>
+          </div>
+          <div class="pack-list" id="pack-list"></div>
+        </section>
+      </aside>
+
+      <section class="detail-panel" id="detail-panel">
+        <div class="empty-state">
+          <img src="/logo.svg" alt="" width="72" height="72">
+          <h2>No pack selected</h2>
+          <p>Generate a pack or choose one from the list.</p>
+        </div>
+      </section>
+    </main>
+
+    <template id="pack-button-template">
+      <button type="button" class="pack-button">
+        <span class="pack-title"></span>
+        <span class="pack-meta"></span>
+      </button>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
