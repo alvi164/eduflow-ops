@@ -1,0 +1,176 @@
+{
+  "metadata": {
+    "title": "Newton's Laws of Motion Quiz Pack",
+    "subject": "Physics",
+    "difficulty": "mixed",
+    "question_count": 10,
+    "quality_score": 88,
+    "topics": [
+      "Newton's First Law",
+      "Inertia",
+      "Newton's Second Law",
+      "Force, Mass, and Acceleration",
+      "Newton's Third Law",
+      "Balanced and Unbalanced Forces"
+    ],
+    "objectives": [
+      "Explain inertia using Newton's First Law.",
+      "Apply the equation F = ma to simple force problems.",
+      "Identify action-reaction force pairs.",
+      "Distinguish balanced forces from unbalanced forces."
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which statement best describes Newton's First Law?",
+      "options": [
+        "Objects resist changes in their state of motion unless acted on by an unbalanced force.",
+        "Objects always move faster when their mass increases.",
+        "Every force acts only in one direction without a reaction.",
+        "Friction always increases the speed of an object."
+      ],
+      "answer": "Objects resist changes in their state of motion unless acted on by an unbalanced force.",
+      "difficulty": "easy",
+      "topic": "Newton's First Law",
+      "explanation": "Newton's First Law describes inertia, which is the tendency of objects to resist changes in motion."
+    },
+    {
+      "id": "q2",
+      "question": "A book remains still on a table until someone pushes it. Which concept explains this?",
+      "options": [
+        "Inertia",
+        "Action-reaction force",
+        "Acceleration due to gravity only",
+        "Chemical energy"
+      ],
+      "answer": "Inertia",
+      "difficulty": "easy",
+      "topic": "Inertia",
+      "explanation": "The book remains at rest because of inertia, unless an unbalanced force acts on it."
+    },
+    {
+      "id": "q3",
+      "question": "What does the equation F = ma mean?",
+      "options": [
+        "Force equals mass multiplied by acceleration.",
+        "Friction equals motion added to acceleration.",
+        "Force equals mass divided by distance.",
+        "Acceleration equals force multiplied by time."
+      ],
+      "answer": "Force equals mass multiplied by acceleration.",
+      "difficulty": "easy",
+      "topic": "Newton's Second Law",
+      "explanation": "Newton's Second Law states that force depends on both mass and acceleration."
+    },
+    {
+      "id": "q4",
+      "question": "A 3 kg object accelerates at 2 m/s^2. What net force acts on it?",
+      "options": [
+        "6 N",
+        "1.5 N",
+        "5 N",
+        "9 N"
+      ],
+      "answer": "6 N",
+      "difficulty": "medium",
+      "topic": "Force, Mass, and Acceleration",
+      "explanation": "Using F = ma, the force is 3 kg x 2 m/s^2 = 6 N."
+    },
+    {
+      "id": "q5",
+      "question": "If the same force is applied to two objects, which object will accelerate more?",
+      "options": [
+        "The object with less mass",
+        "The object with more mass",
+        "Both objects always accelerate equally",
+        "Neither object can accelerate"
+      ],
+      "answer": "The object with less mass",
+      "difficulty": "medium",
+      "topic": "Newton's Second Law",
+      "explanation": "For the same force, a smaller mass produces greater acceleration because acceleration equals force divided by mass."
+    },
+    {
+      "id": "q6",
+      "question": "When a swimmer pushes water backward and moves forward, which law is being demonstrated?",
+      "options": [
+        "Newton's Third Law",
+        "Newton's First Law",
+        "The law of reflection",
+        "The law of conservation of mass"
+      ],
+      "answer": "Newton's Third Law",
+      "difficulty": "medium",
+      "topic": "Newton's Third Law",
+      "explanation": "The swimmer pushes water backward, and the water pushes the swimmer forward with an equal and opposite force."
+    },
+    {
+      "id": "q7",
+      "question": "Why do action-reaction force pairs not cancel each other out?",
+      "options": [
+        "They act on different objects.",
+        "They always act in the same direction.",
+        "They only happen when objects are not touching.",
+        "They are never equal in size."
+      ],
+      "answer": "They act on different objects.",
+      "difficulty": "hard",
+      "topic": "Newton's Third Law",
+      "explanation": "Action and reaction forces are equal and opposite, but they act on different objects, so they do not cancel each other."
+    },
+    {
+      "id": "q8",
+      "question": "Which situation shows unbalanced forces?",
+      "options": [
+        "A cart speeds up when pushed harder than friction resists it.",
+        "A book rests on a table without moving.",
+        "Two equal teams pull a rope in opposite directions with no movement.",
+        "A picture hangs still on a wall."
+      ],
+      "answer": "A cart speeds up when pushed harder than friction resists it.",
+      "difficulty": "hard",
+      "topic": "Balanced and Unbalanced Forces",
+      "explanation": "Unbalanced forces cause a change in motion, such as speeding up, slowing down, or changing direction."
+    },
+    {
+      "id": "q9",
+      "question": "What happens when forces on an object are balanced?",
+      "options": [
+        "The object's motion does not change.",
+        "The object must speed up.",
+        "The object must move upward.",
+        "The object loses all mass."
+      ],
+      "answer": "The object's motion does not change.",
+      "difficulty": "medium",
+      "topic": "Balanced and Unbalanced Forces",
+      "explanation": "Balanced forces do not change an object's motion because the net force is zero."
+    },
+    {
+      "id": "q10",
+      "question": "A bus stops suddenly and passengers lurch forward. What is the best explanation?",
+      "options": [
+        "The passengers' bodies tend to keep moving forward due to inertia.",
+        "The passengers are pushed forward by the seat behind them.",
+        "Gravity stops acting during braking.",
+        "The bus creates an upward reaction force."
+      ],
+      "answer": "The passengers' bodies tend to keep moving forward due to inertia.",
+      "difficulty": "hard",
+      "topic": "Inertia",
+      "explanation": "When the bus stops, passengers' bodies tend to continue moving forward because of inertia."
+    }
+  ],
+  "validator_feedback": [
+    "Quiz includes easy, medium, and hard questions.",
+    "All questions include exactly four options.",
+    "All correct answers match one of the options.",
+    "Topic coverage includes all major lesson concepts.",
+    "Explanations are present for every question."
+  ],
+  "export_formats": [
+    "json",
+    "markdown"
+  ]
+}

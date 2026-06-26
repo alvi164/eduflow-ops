@@ -1,0 +1,7 @@
+# Sample Lesson Input: Newton's Laws of Motion
+
+Newton's laws of motion explain how forces affect the movement of objects. The first law, also called the law of inertia, says that an object at rest will remain at rest and an object in motion will continue moving in a straight line at constant speed unless acted on by an unbalanced external force. This means objects resist changes in their motion. For example, a book on a table stays still until someone pushes it, and passengers move forward when a bus suddenly stops because their bodies tend to keep moving.
+
+The second law explains the relationship between force, mass, and acceleration. It is commonly written as F = ma, where force equals mass multiplied by acceleration. If the same force is applied to two objects, the object with less mass will accelerate more. If a stronger force is applied to the same object, its acceleration increases. This law helps students solve numerical problems and understand why heavier objects require more force to move or stop.
+
+The third law states that for every action, there is an equal and opposite reaction. When a swimmer pushes water backward, the water pushes the swimmer forward. When a rocket pushes gases downward, the gases push the rocket upward. These action-reaction force pairs act on different objects, so they do not cancel each other out. Together, Newton's laws help explain balanced forces, unbalanced forces, friction, acceleration, and everyday motion.

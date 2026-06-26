@@ -1,20 +1,39 @@
-node_modules/
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+
+# Secrets
 .env
 .env.*
 !.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
 
-data/*.json
-data/*.tmp
-server.log
-server.err.log
-
+# Runtime files
+*.log
+*.tmp
 .DS_Store
 Thumbs.db
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 
+# Test and coverage output
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Editor files
 .idea/
 .vscode/
+*.iml
+
+# Legacy/node artifacts if created locally
+node_modules/
 dist/
+build/
 coverage/

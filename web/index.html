@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="EduFlow AssessmentOps teacher dashboard for UiPath Maestro BPMN quiz-pack generation.">
+    <title>EduFlow AssessmentOps</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#intake" aria-label="EduFlow AssessmentOps home">
+          <img src="assets/logo.svg" loading="lazy" width="40" height="40" alt="EduFlow AssessmentOps logo">
+          <span>
+            <strong>EduFlow</strong>
+            <small>AssessmentOps</small>
+          </span>
+        </a>
+
+        <nav class="nav-list" aria-label="Dashboard sections">
+          <button class="nav-item active" type="button" data-view-target="intake">Intake</button>
+          <button class="nav-item" type="button" data-view-target="pipeline">Pipeline</button>
+          <button class="nav-item" type="button" data-view-target="review">Review</button>
+          <button class="nav-item" type="button" data-view-target="export">Export</button>
+          <button class="nav-item" type="button" data-view-target="history">History</button>
+        </nav>
+
+        <section class="sidebar-panel" aria-label="UiPath process summary">
+          <p class="eyebrow">UiPath Maestro BPMN</p>
+          <p class="sidebar-copy">Maestro coordinates agents, coded validation, gateways, User Tasks, and export delivery.</p>
+        </section>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Track 2 submission</p>
+            <h1>EduFlow AssessmentOps</h1>
+          </div>
+          <div class="status-cluster" aria-label="System status">
+            <span class="status-pill" id="api-status">Backend pending</span>
+            <span class="status-pill accent">UiPath governed</span>
+          </div>
+        </header>
+
+        <section class="view active" id="view-intake" aria-labelledby="intake-title">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Task 1</p>
+              <h2 id="intake-title">Intake & Content Ingestion</h2>
+            </div>
+            <span class="stage-badge">Human submit</span>
+          </div>
+
+          <form class="intake-grid" id="intake-form">
+            <div class="form-panel">
+              <label for="lesson-content">Lesson notes</label>
+              <textarea id="lesson-content" name="content" rows="15" minlength="100" required placeholder="Paste chapter notes, lecture material, or a lesson summary here."></textarea>
+              <p class="field-help"><span id="content-count">0</span> characters. Minimum required: 100.</p>
+            </div>
+
+            <div class="form-panel compact">
+              <label for="subject">Subject</label>
+              <select id="subject" name="subject">
+                <option>Physics</option>
+                <option>Chemistry</option>
+                <option>Biology</option>
+                <option>Mathematics</option>
+                <option>ICT</option>
+                <option>English</option>
+              </select>
+
+              <label for="difficulty">Difficulty</label>
+              <select id="difficulty" name="difficulty">
+                <option value="mixed" selected>Mixed</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+
+              <label for="question-count">Question count</label>
+              <input id="question-count" name="count" type="number" min="1" max="25" value="10">
+
+              <button class="primary-button" type="submit" id="generate-button">Generate Quiz</button>
+              <p class="field-help">This prototype calls the Flask backend. In UiPath mode, this starts the Maestro BPMN process.</p>
+            </div>
+          </form>
+        </section>
+
+        <section class="view" id="view-pipeline" aria-labelledby="pipeline-title">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">BPMN progress</p>
+              <h2 id="pipeline-title">Pipeline Status</h2>
+            </div>
+            <div class="progress-ring" aria-hidden="true"></div>
+          </div>
+
+          <ol class="pipeline-list" id="pipeline-list">
+            <li class="pipeline-step" data-stage="intake">
+              <span class="step-index">1</span>
+              <span>
+                <strong>Intake</strong>
+                <small>pending</small>
+              </span>
+            </li>
+            <li class="pipeline-step" data-stage="topic">
+              <span class="step-index">2</span>
+              <span>
+                <strong>Topic Parsing</strong>
+                <small>pending</small>
+              </span>
+            </li>
+            <li class="pipeline-step" data-stage="quiz">
+              <span class="step-index">3</span>
+              <span>
+                <strong>Quiz Generation</strong>
+                <small>pending</small>
+              </span>
+            </li>
+            <li class="pipeline-step" data-stage="validation">
+              <span class="step-index">4</span>
+              <span>
+                <strong>Quality Validation</strong>
+                <small>pending</small>
+              </span>
+            </li>
+            <li class="pipeline-step" data-stage="review">
+              <span class="step-index">5</span>
+              <span>
+                <strong>Human Review</strong>
+                <small>pending</small>
+              </span>
+            </li>
+            <li class="pipeline-step" data-stage="export">
+              <span class="step-index">6</span>
+              <span>
+                <strong>Export</strong>
+                <small>pending</small>
+              </span>
+            </li>
+          </ol>
+        </section>
+
+        <section class="view" id="view-review" aria-labelledby="review-title">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Task 6</p>
+              <h2 id="review-title">Quiz Review</h2>
+            </div>
+            <div class="review-actions">
+              <span class="quality-badge" id="quality-score">0% quality</span>
+              <button class="secondary-button" type="button" id="approve-all-button">Approve All</button>
+            </div>
+          </div>
+
+          <div class="feedback-panel" id="validator-feedback">Validator feedback will appear here.</div>
+          <div class="question-grid" id="question-grid" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-export" aria-labelledby="export-title">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Task 7</p>
+              <h2 id="export-title">Export & Delivery</h2>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>Total questions</span>
+              <strong id="stat-total">0</strong>
+            </article>
+            <article class="stat-card">
+              <span>Difficulty breakdown</span>
+              <strong id="stat-difficulty">0 / 0 / 0</strong>
+            </article>
+            <article class="stat-card">
+              <span>Topic coverage</span>
+              <strong id="stat-coverage">0%</strong>
+            </article>
+          </div>
+
+          <div class="export-actions">
+            <button class="primary-button" type="button" id="download-json-button">Download JSON</button>
+            <button class="secondary-button" type="button" id="download-markdown-button">Download Markdown</button>
+            <button class="secondary-button" type="button" id="copy-export-button">Copy to Clipboard</button>
+          </div>
+
+          <textarea class="export-preview" id="export-preview" rows="18" readonly placeholder="Approved export output will appear here."></textarea>
+        </section>
+
+        <section class="view" id="view-history" aria-labelledby="history-title">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Optional dashboard memory</p>
+              <h2 id="history-title">History</h2>
+            </div>
+          </div>
+
+          <div class="history-list" id="history-list">
+            <p class="empty-state">Generated quiz packs will appear here during this browser session.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="question-card-template">
+      <article class="question-card">
+        <div class="question-header">
+          <span class="difficulty-badge"></span>
+          <span class="topic-tag"></span>
+        </div>
+        <h3 class="question-text"></h3>
+        <ol class="option-list"></ol>
+        <p class="answer-tag"></p>
+        <p class="explanation-text"></p>
+        <div class="card-actions">
+          <button class="secondary-button edit-question" type="button">Edit Question</button>
+          <button class="danger-button reject-question" type="button">Reject Question</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
