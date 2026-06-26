@@ -5,53 +5,110 @@ const defaultModel = "gpt-5.5";
 const schema = {
   type: "object",
   additionalProperties: false,
-  required: ["title", "topics", "learningOutcomes", "qualityScore", "auditNotes", "items"],
+  required: [
+    "title",
+    "topic",
+    "level",
+    "shortExplanation",
+    "keyIdea",
+    "analogy",
+    "topics",
+    "misconceptions",
+    "checks",
+    "visuals"
+  ],
   properties: {
     title: { type: "string" },
+    topic: { type: "string" },
+    level: { type: "string" },
+    shortExplanation: { type: "string" },
+    keyIdea: { type: "string" },
+    analogy: { type: "string" },
     topics: {
       type: "array",
       minItems: 3,
       maxItems: 8,
-      items: { type: "string" }
-    },
-    learningOutcomes: {
-      type: "array",
-      minItems: 2,
-      maxItems: 6,
-      items: { type: "string" }
-    },
-    qualityScore: { type: "number", minimum: 0, maximum: 100 },
-    auditNotes: { type: "string" },
-    items: {
-      type: "array",
-      minItems: 1,
-      maxItems: 30,
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["type", "difficulty", "question", "options", "answer", "explanation"],
+        required: ["name", "simpleExplanation", "whyItMatters"],
         properties: {
-          type: { type: "string", enum: ["multiple_choice", "true_false", "short_answer"] },
-          difficulty: { type: "string", enum: ["easy", "medium", "hard"] },
+          name: { type: "string" },
+          simpleExplanation: { type: "string" },
+          whyItMatters: { type: "string" }
+        }
+      }
+    },
+    misconceptions: {
+      type: "array",
+      minItems: 2,
+      maxItems: 5,
+      items: { type: "string" }
+    },
+    checks: {
+      type: "array",
+      minItems: 2,
+      maxItems: 5,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["question", "answer"],
+        properties: {
           question: { type: "string" },
-          options: {
+          answer: { type: "string" }
+        }
+      }
+    },
+    visuals: {
+      type: "array",
+      minItems: 2,
+      maxItems: 5,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["title", "sceneType", "focus", "narration", "steps", "labels", "parameters"],
+        properties: {
+          title: { type: "string" },
+          sceneType: {
+            type: "string",
+            enum: ["forces", "orbit", "wave", "molecule", "field", "system"]
+          },
+          focus: { type: "string" },
+          narration: { type: "string" },
+          steps: {
             type: "array",
+            minItems: 3,
             maxItems: 6,
             items: { type: "string" }
           },
-          answer: { type: "string" },
-          explanation: { type: "string" }
+          labels: {
+            type: "array",
+            minItems: 2,
+            maxItems: 6,
+            items: { type: "string" }
+          },
+          parameters: {
+            type: "object",
+            additionalProperties: false,
+            required: ["intensity", "speed", "count", "spread"],
+            properties: {
+              intensity: { type: "number", minimum: 0.1, maximum: 3 },
+              speed: { type: "number", minimum: 0.1, maximum: 3 },
+              count: { type: "number", minimum: 2, maximum: 20 },
+              spread: { type: "number", minimum: 0.5, maximum: 5 }
+            }
+          }
         }
       }
     }
   }
 };
 
-export async function generateAssessment(input) {
+export async function generateVisualLesson(input) {
   const normalized = normalizeInput(input);
 
   if (!process.env.OPENAI_API_KEY) {
-    return buildPack(normalized, generateLocalAssessment(normalized), {
+    return buildLesson(normalized, generateLocalVisualLesson(normalized), {
       generatedBy: "local-demo",
       model: "local-demo"
     });
@@ -59,62 +116,52 @@ export async function generateAssessment(input) {
 
   try {
     const generated = await generateWithOpenAI(normalized);
-    return buildPack(normalized, generated, {
+    return buildLesson(normalized, generated, {
       generatedBy: "openai",
       model: process.env.OPENAI_MODEL || defaultModel
     });
   } catch (error) {
-    const generated = generateLocalAssessment(normalized);
-    return buildPack(normalized, generated, {
+    const generated = generateLocalVisualLesson(normalized);
+    return buildLesson(normalized, generated, {
       generatedBy: "local-demo",
       model: "local-demo",
-      auditNotes: `OpenAI generation failed, so a local draft was created. ${error.message}`
+      notes: `OpenAI generation failed, so a local visual lesson was created. ${error.message}`
     });
   }
 }
 
-export function generateLocalAssessment(input) {
-  const topics = extractTopics(input.sourceText, input.subject);
-  const count = Math.max(3, Math.min(input.questionCount, 12));
-  const difficulties = buildDifficultySequence(count, input.difficultyMix);
-  const items = Array.from({ length: count }, (_, index) => {
-    const topic = topics[index % topics.length];
-    const difficulty = difficulties[index] || "medium";
-    const type = index % 5 === 4 ? "true_false" : "multiple_choice";
-
-    if (type === "true_false") {
-      return {
-        type,
-        difficulty,
-        question: `True or false: ${topic} is an important concept in ${input.subject}.`,
-        options: ["True", "False"],
-        answer: "True",
-        explanation: `The lesson material identifies ${topic} as a relevant concept for this assessment.`
-      };
-    }
-
-    return {
-      type,
-      difficulty,
-      question: `Which statement best matches the lesson focus on ${topic}?`,
-      options: [
-        `${topic} is connected to the main learning goal.`,
-        `${topic} is unrelated to the lesson material.`,
-        `${topic} should be ignored during review.`,
-        `${topic} only applies after export.`
-      ],
-      answer: `${topic} is connected to the main learning goal.`,
-      explanation: `This item checks whether the learner can connect ${topic} to the source lesson.`
-    };
-  });
+export function generateLocalVisualLesson(input) {
+  const sceneType = inferSceneType(`${input.topic} ${input.context}`);
+  const related = relatedSceneTypes(sceneType);
+  const topicNames = extractTopicNames(input);
 
   return {
-    title: `${input.subject} ${input.grade} Assessment Pack`,
-    topics,
-    learningOutcomes: topics.slice(0, 4).map((topic) => `Explain and apply ${topic} in context.`),
-    qualityScore: 78,
-    auditNotes: "Local draft created without calling OpenAI. Review wording and answers before export.",
-    items
+    title: `${input.topic} Visual Explanation`,
+    topic: input.topic,
+    level: input.level,
+    shortExplanation: `${input.topic} becomes easier to understand when the invisible relationships are made visible and animated.`,
+    keyIdea: `Watch what changes, what stays stable, and how one part affects another part over time.`,
+    analogy: localAnalogy(sceneType, input.topic),
+    topics: topicNames.map((name) => ({
+      name,
+      simpleExplanation: `${name} is one part of the larger idea behind ${input.topic}.`,
+      whyItMatters: `It helps explain what the visual demonstration is showing.`
+    })),
+    misconceptions: [
+      `A visual model is a simplified representation, not the real object at exact scale.`,
+      `Motion in the scene shows relationships; it does not always match real speed.`
+    ],
+    checks: [
+      {
+        question: `What changes first in the ${input.topic} visual?`,
+        answer: `The moving part changes first, then the related parts respond.`
+      },
+      {
+        question: `What does the main shape or motion represent?`,
+        answer: `It represents the central relationship in the topic.`
+      }
+    ],
+    visuals: [sceneType, ...related].slice(0, 3).map((type, index) => localVisual(type, input.topic, index))
   };
 }
 
@@ -133,7 +180,7 @@ async function generateWithOpenAI(input) {
           content: [
             {
               type: "input_text",
-              text: "Create accurate assessment packs from lesson material. Return only JSON that matches the requested schema. Keep questions age-appropriate, unambiguous, and grounded in the source material."
+              text: "Create simple, accurate visual lessons. Return only JSON matching the schema. Each visual must map to a 3D scene type and explain what the viewer should understand from the animation."
             }
           ]
         },
@@ -143,11 +190,10 @@ async function generateWithOpenAI(input) {
             {
               type: "input_text",
               text: JSON.stringify({
-                subject: input.subject,
-                grade: input.grade,
-                questionCount: input.questionCount,
-                difficultyMix: input.difficultyMix,
-                sourceText: input.sourceText
+                topic: input.topic,
+                level: input.level,
+                goal: input.goal,
+                context: input.context
               })
             }
           ]
@@ -156,7 +202,7 @@ async function generateWithOpenAI(input) {
       text: {
         format: {
           type: "json_schema",
-          name: "assessment_pack",
+          name: "visual_lesson",
           strict: true,
           schema
         }
@@ -177,21 +223,27 @@ async function generateWithOpenAI(input) {
   return JSON.parse(outputText);
 }
 
-function buildPack(input, generated, metadata) {
+function buildLesson(input, generated, metadata) {
   const now = new Date().toISOString();
+  const visuals = normalizeVisuals(generated.visuals || [], input.topic);
+
   return {
     id: randomUUID(),
-    title: generated.title || `${input.subject} Assessment Pack`,
-    subject: input.subject,
-    grade: input.grade,
-    sourceText: input.sourceText,
-    topics: generated.topics || [],
-    learningOutcomes: generated.learningOutcomes || [],
-    qualityScore: Number(generated.qualityScore || 0),
-    auditNotes: metadata.auditNotes || generated.auditNotes || "",
-    items: normalizeItems(generated.items || []),
-    status: "generated",
-    reviewer: "",
+    title: generated.title || `${input.topic} Visual Lesson`,
+    topic: generated.topic || input.topic,
+    level: generated.level || input.level,
+    goal: input.goal,
+    context: input.context,
+    shortExplanation: generated.shortExplanation || "",
+    keyIdea: generated.keyIdea || "",
+    analogy: generated.analogy || "",
+    topics: normalizeTopics(generated.topics || [], input.topic),
+    misconceptions: generated.misconceptions || [],
+    checks: generated.checks || [],
+    visuals,
+    activeVisualId: visuals[0]?.id || "",
+    notes: metadata.notes || "",
+    status: "ready",
     generatedBy: metadata.generatedBy,
     model: metadata.model,
     createdAt: now,
@@ -200,47 +252,55 @@ function buildPack(input, generated, metadata) {
 }
 
 function normalizeInput(input = {}) {
-  const subject = String(input.subject || "").trim();
-  const grade = String(input.grade || "").trim();
-  const sourceText = String(input.sourceText || "").trim();
-  const questionCount = Number.parseInt(input.questionCount || "8", 10);
-  const difficultyMix = input.difficultyMix || {};
+  const topic = String(input.topic || "").trim();
+  const level = String(input.level || "Beginner").trim();
+  const goal = String(input.goal || "Understand the topic clearly").trim();
+  const context = String(input.context || "").trim();
 
-  if (!subject) {
-    throw new Error("Subject is required");
-  }
-  if (!grade) {
-    throw new Error("Grade is required");
-  }
-  if (sourceText.length < 80) {
-    throw new Error("Lesson material must be at least 80 characters");
+  if (!topic) {
+    throw new Error("Topic is required");
   }
 
   return {
-    subject,
-    grade,
-    sourceText,
-    questionCount: Math.max(3, Math.min(Number.isFinite(questionCount) ? questionCount : 8, 30)),
-    difficultyMix: {
-      easy: clampNumber(difficultyMix.easy, 0, 100, 40),
-      medium: clampNumber(difficultyMix.medium, 0, 100, 40),
-      hard: clampNumber(difficultyMix.hard, 0, 100, 20)
-    }
+    topic,
+    level,
+    goal,
+    context
   };
 }
 
-function normalizeItems(items) {
-  return items.map((item) => ({
-    id: randomUUID(),
-    type: item.type || "multiple_choice",
-    difficulty: item.difficulty || "medium",
-    question: item.question || "",
-    options: Array.isArray(item.options) ? item.options.filter(Boolean) : [],
-    answer: item.answer || "",
-    explanation: item.explanation || "",
-    approved: false,
-    flag: ""
+function normalizeVisuals(visuals, topic) {
+  const fallback = [localVisual(inferSceneType(topic), topic, 0)];
+  return (visuals.length ? visuals : fallback).map((visual, index) => ({
+    id: visual.id || randomUUID(),
+    title: visual.title || `${topic} Scene ${index + 1}`,
+    sceneType: allowedSceneType(visual.sceneType),
+    focus: visual.focus || topic,
+    narration: visual.narration || `This scene shows ${topic} as a moving relationship.`,
+    steps: Array.isArray(visual.steps) && visual.steps.length ? visual.steps : [
+      "Identify the main object.",
+      "Watch the motion or connection.",
+      "Connect the motion to the explanation."
+    ],
+    labels: Array.isArray(visual.labels) && visual.labels.length ? visual.labels.slice(0, 6) : [topic, "Cause", "Effect"],
+    parameters: {
+      intensity: clampNumber(visual.parameters?.intensity, 0.1, 3, 1),
+      speed: clampNumber(visual.parameters?.speed, 0.1, 3, 1),
+      count: clampNumber(visual.parameters?.count, 2, 20, 8),
+      spread: clampNumber(visual.parameters?.spread, 0.5, 5, 2)
+    }
   }));
+}
+
+function normalizeTopics(topics, topic) {
+  if (!topics.length) {
+    return extractTopicNames({ topic, context: "" }).map((name) => ({
+      name,
+      simpleExplanation: `${name} is a key part of ${topic}.`,
+      whyItMatters: "It appears in the visual explanation."
+    }));
+  }
+  return topics;
 }
 
 function extractOutputText(payload) {
@@ -262,62 +322,124 @@ function extractOutputText(payload) {
   return "";
 }
 
-function extractTopics(text, subject) {
-  const stopWords = new Set([
-    "about",
-    "after",
-    "again",
-    "also",
-    "because",
-    "before",
-    "between",
-    "could",
-    "every",
-    "from",
-    "have",
-    "into",
-    "lesson",
-    "more",
-    "should",
-    "their",
-    "there",
-    "these",
-    "this",
-    "through",
-    "with",
-    "would"
-  ]);
+function localVisual(sceneType, topic, index) {
+  const titles = {
+    forces: "Force and Motion",
+    orbit: "Orbiting Relationship",
+    wave: "Wave Transfer",
+    molecule: "Particle Structure",
+    field: "Field Influence",
+    system: "Connected System"
+  };
 
-  const counts = new Map();
-  for (const word of text.toLowerCase().match(/[a-z][a-z-]{3,}/g) || []) {
-    if (stopWords.has(word)) {
-      continue;
+  return {
+    title: `${titles[sceneType]} ${index + 1}`,
+    sceneType,
+    focus: topic,
+    narration: narrationFor(sceneType, topic),
+    steps: stepsFor(sceneType),
+    labels: labelsFor(sceneType, topic),
+    parameters: {
+      intensity: 1 + index * 0.25,
+      speed: 1 + index * 0.2,
+      count: 7 + index * 2,
+      spread: 2 + index * 0.4
     }
-    counts.set(word, (counts.get(word) || 0) + 1);
-  }
-
-  const ranked = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
-    .map(([word]) => titleCase(word));
-
-  const fallback = [subject, "Core Concepts", "Applied Practice", "Review Skills"];
-  return [...new Set([...ranked, ...fallback])].slice(0, 6);
+  };
 }
 
-function buildDifficultySequence(count, mix) {
-  const total = Math.max(1, mix.easy + mix.medium + mix.hard);
-  const buckets = [
-    ["easy", Math.round((count * mix.easy) / total)],
-    ["medium", Math.round((count * mix.medium) / total)],
-    ["hard", Math.round((count * mix.hard) / total)]
-  ];
-
-  const sequence = buckets.flatMap(([difficulty, amount]) => Array.from({ length: amount }, () => difficulty));
-  while (sequence.length < count) {
-    sequence.push("medium");
+function inferSceneType(text) {
+  const value = text.toLowerCase();
+  if (/(wave|sound|light|frequency|amplitude|vibration)/.test(value)) {
+    return "wave";
   }
-  return sequence.slice(0, count);
+  if (/(force|motion|newton|friction|acceleration|velocity|inertia)/.test(value)) {
+    return "forces";
+  }
+  if (/(atom|electron|planet|orbit|solar|gravity|nucleus)/.test(value)) {
+    return "orbit";
+  }
+  if (/(molecule|chemical|bond|cell|protein|compound|reaction)/.test(value)) {
+    return "molecule";
+  }
+  if (/(field|magnet|electric|charge|gravity|potential)/.test(value)) {
+    return "field";
+  }
+  return "system";
+}
+
+function relatedSceneTypes(sceneType) {
+  const map = {
+    forces: ["wave", "system"],
+    orbit: ["field", "system"],
+    wave: ["forces", "system"],
+    molecule: ["orbit", "system"],
+    field: ["orbit", "forces"],
+    system: ["forces", "field"]
+  };
+  return map[sceneType] || ["forces", "wave"];
+}
+
+function allowedSceneType(sceneType) {
+  return ["forces", "orbit", "wave", "molecule", "field", "system"].includes(sceneType)
+    ? sceneType
+    : "system";
+}
+
+function extractTopicNames(input) {
+  const text = `${input.topic} ${input.context}`.toLowerCase();
+  const words = text.match(/[a-z][a-z-]{3,}/g) || [];
+  const stopWords = new Set(["about", "with", "from", "that", "this", "topic", "learn", "explain", "using", "when", "what"]);
+  const unique = [...new Set(words.filter((word) => !stopWords.has(word)).map(titleCase))];
+  return [...unique, "Cause", "Effect", "Pattern", "Scale"].slice(0, 5);
+}
+
+function localAnalogy(sceneType, topic) {
+  const analogies = {
+    forces: `${topic} can be read like a push cart: stronger pushes create clearer changes in motion.`,
+    orbit: `${topic} is like a dancer circling a partner while a central pull keeps the path organized.`,
+    wave: `${topic} is like a ripple crossing water: energy travels while the material mostly oscillates.`,
+    molecule: `${topic} is like a small construction kit where pieces hold shape through connections.`,
+    field: `${topic} is like invisible weather around an object, guiding how nearby objects respond.`,
+    system: `${topic} is like a network where changing one node can influence the others.`
+  };
+  return analogies[sceneType];
+}
+
+function narrationFor(sceneType, topic) {
+  const narration = {
+    forces: `The object changes motion when the force arrow grows or points in a different direction. This makes ${topic} visible as cause and effect.`,
+    orbit: `The orbiting object keeps moving while the center shapes its path. This helps separate motion from the pull that bends the path.`,
+    wave: `The wave carries a pattern across space. Peaks, troughs, speed, and spacing make the idea easier to compare.`,
+    molecule: `The particles hold a structure while small motions show that matter is active at tiny scales.`,
+    field: `Objects respond differently based on distance and direction. The field lines make the invisible influence visible.`,
+    system: `Nodes pass influence through connections. The moving pulses show how one part can affect a larger system.`
+  };
+  return narration[sceneType];
+}
+
+function stepsFor(sceneType) {
+  const steps = {
+    forces: ["Find the object.", "Watch the force arrow.", "Compare force direction with motion.", "Notice friction opposing motion."],
+    orbit: ["Find the center.", "Track the orbiting body.", "Notice the curved path.", "Connect the path to central pull."],
+    wave: ["Find the baseline.", "Watch peaks and troughs.", "Compare wavelength and amplitude.", "Follow energy transfer."],
+    molecule: ["Find the bonded particles.", "Compare particle size and position.", "Watch vibration.", "Connect structure to behavior."],
+    field: ["Find the source.", "Trace the field lines.", "Compare near and far strength.", "Watch the test object respond."],
+    system: ["Find each node.", "Follow the moving pulse.", "Watch branching connections.", "Identify cause and response."]
+  };
+  return steps[sceneType];
+}
+
+function labelsFor(sceneType, topic) {
+  const labels = {
+    forces: [topic, "Force", "Motion", "Friction"],
+    orbit: [topic, "Center", "Orbit", "Pull"],
+    wave: [topic, "Peak", "Trough", "Wavelength"],
+    molecule: [topic, "Particle", "Bond", "Vibration"],
+    field: [topic, "Source", "Field", "Response"],
+    system: [topic, "Input", "Connection", "Output"]
+  };
+  return labels[sceneType];
 }
 
 function clampNumber(value, min, max, fallback) {

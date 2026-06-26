@@ -1,7 +1,7 @@
 {
-  "name": "eduflow-assessmentops",
-  "version": "1.0.0",
-  "description": "A web app for generating, reviewing, and exporting assessment packs from lesson materials.",
+  "name": "eduflow-visual-engine",
+  "version": "1.1.0",
+  "description": "A visual learning engine that explains topics with live 3D demonstrations.",
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -12,13 +12,17 @@
   },
   "keywords": [
     "education",
-    "assessment",
+    "3d",
+    "visual-learning",
     "openai",
-    "workflow"
+    "threejs"
   ],
   "author": "Syad Mehedi Hasan Alvi <salvi222164@bscse.uiu.ac.bd>",
   "license": "MIT",
   "engines": {
     "node": ">=18.17"
+  },
+  "dependencies": {
+    "three": "^0.185.0"
   }
 }

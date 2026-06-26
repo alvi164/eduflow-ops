@@ -1,33 +1,33 @@
-﻿# EduFlow AssessmentOps
+# EduFlow Visual Engine
 
-EduFlow AssessmentOps is a real web app for turning raw lesson material into structured assessment packs. It includes an intake form, server-side OpenAI generation, reviewer editing, approval controls, local persistence, and JSON/Markdown export.
+EduFlow Visual Engine explains topics with live 3D demonstrations. It generates a structured lesson, maps the lesson to animated Three.js scenes, and keeps the OpenAI API key on the server.
 
 Author: **Syad Mehedi Hasan Alvi**  
 License: MIT
 
 ## Features
 
-- Browser-based assessment operations dashboard.
-- Server API built with Node.js and no runtime npm dependencies.
-- OpenAI key stays on the server in `.env`; it is never exposed to browser JavaScript.
-- Local fallback generator works when no API key is configured.
-- Assessment packs persist locally in `data/packs.json`, which is ignored by git.
-- Reviewer workflow for editing, approving, adding, deleting, and exporting questions.
+- Topic-to-visual lesson generation.
+- Live 3D demonstrations for forces, orbits, waves, molecules, fields, and connected systems.
+- Server-side OpenAI integration with a local fallback generator.
+- Lesson history persisted in `data/lessons.json`, ignored by git.
+- Local Three.js dependency served from the Node app.
+- JSON export for generated visual lessons.
 
 ## Requirements
 
 - Node.js 18.17 or newer.
-- An OpenAI API key if you want live AI generation.
+- An OpenAI API key for live AI generation.
 
 ## Setup
 
-1. Create your local environment file:
+Create your local environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-2. Add your API key to `.env`:
+Add your key to `.env`:
 
 ```env
 OPENAI_API_KEY=your_openai_api_key_here
@@ -35,15 +35,21 @@ OPENAI_MODEL=gpt-5.5
 PORT=3000
 ```
 
-Do not put your API key in `public/`, `README.md`, screenshots, commits, or client-side code. `.env` is already ignored by git.
+Never commit `.env`. The browser calls your server, and only the server reads `OPENAI_API_KEY`.
 
-3. Run the app:
+Install dependencies:
+
+```bash
+npm install
+```
+
+Run the app:
 
 ```bash
 npm start
 ```
 
-4. Open:
+Open:
 
 ```text
 http://localhost:3000
@@ -51,13 +57,11 @@ http://localhost:3000
 
 ## Development
 
-Run syntax checks and a local generator smoke test:
+Run checks:
 
 ```bash
 npm test
 ```
-
-The project intentionally has no npm dependencies. If you later add packages, commit `package-lock.json` and keep secrets in `.env`.
 
 ## Project Structure
 
@@ -77,22 +81,15 @@ The project intentionally has no npm dependencies. If you later add packages, co
 |   `-- storage.js
 |-- server.js
 |-- .env.example
-|-- .gitignore
 |-- LICENSE
+|-- package-lock.json
 `-- package.json
 ```
 
-## OpenAI Key Safety
-
-The browser calls `POST /api/generate`. That endpoint runs inside `server.js`, reads `OPENAI_API_KEY` from the server environment, and calls OpenAI from the server only. The frontend can see whether OpenAI is configured, but it never receives the key.
-
 ## GitHub Push
 
-This repository is ready to push after you add a remote:
-
 ```bash
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
 git add .
-git commit -m "Build EduFlow AssessmentOps web app"
-git push -u origin main
+git commit -m "Add visual learning engine"
+git push
 ```

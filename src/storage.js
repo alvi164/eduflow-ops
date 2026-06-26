@@ -6,41 +6,41 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const dataDir = path.resolve(__dirname, "..", "data");
-const dataFile = path.join(dataDir, "packs.json");
+const dataFile = path.join(dataDir, "lessons.json");
 
-export async function listPacks() {
-  const packs = await readPacks();
-  return packs.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+export async function listLessons() {
+  const lessons = await readLessons();
+  return lessons.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
 }
 
-export async function getPack(id) {
-  const packs = await readPacks();
-  return packs.find((pack) => pack.id === id) || null;
+export async function getLesson(id) {
+  const lessons = await readLessons();
+  return lessons.find((lesson) => lesson.id === id) || null;
 }
 
-export async function createPack(pack) {
-  const packs = await readPacks();
+export async function createLesson(lesson) {
+  const lessons = await readLessons();
   const now = new Date().toISOString();
   const saved = {
-    id: pack.id || randomUUID(),
-    createdAt: pack.createdAt || now,
+    id: lesson.id || randomUUID(),
+    createdAt: lesson.createdAt || now,
     updatedAt: now,
-    status: pack.status || "generated",
-    ...pack
+    status: lesson.status || "ready",
+    ...lesson
   };
-  packs.unshift(saved);
-  await writePacks(packs);
+  lessons.unshift(saved);
+  await writeLessons(lessons);
   return saved;
 }
 
-export async function updatePack(id, patch) {
-  const packs = await readPacks();
-  const index = packs.findIndex((pack) => pack.id === id);
+export async function updateLesson(id, patch) {
+  const lessons = await readLessons();
+  const index = lessons.findIndex((lesson) => lesson.id === id);
   if (index === -1) {
     return null;
   }
 
-  const current = packs[index];
+  const current = lessons[index];
   const updated = {
     ...current,
     ...sanitizePatch(patch),
@@ -49,22 +49,22 @@ export async function updatePack(id, patch) {
     updatedAt: new Date().toISOString()
   };
 
-  packs[index] = updated;
-  await writePacks(packs);
+  lessons[index] = updated;
+  await writeLessons(lessons);
   return updated;
 }
 
-export async function deletePack(id) {
-  const packs = await readPacks();
-  const next = packs.filter((pack) => pack.id !== id);
-  if (next.length === packs.length) {
+export async function deleteLesson(id) {
+  const lessons = await readLessons();
+  const next = lessons.filter((lesson) => lesson.id !== id);
+  if (next.length === lessons.length) {
     return false;
   }
-  await writePacks(next);
+  await writeLessons(next);
   return true;
 }
 
-async function readPacks() {
+async function readLessons() {
   await mkdir(dataDir, { recursive: true });
   try {
     const contents = await readFile(dataFile, "utf8");
@@ -78,26 +78,28 @@ async function readPacks() {
   }
 }
 
-async function writePacks(packs) {
+async function writeLessons(lessons) {
   await mkdir(dataDir, { recursive: true });
   const tmpFile = `${dataFile}.${process.pid}.tmp`;
-  await writeFile(tmpFile, `${JSON.stringify(packs, null, 2)}\n`, "utf8");
+  await writeFile(tmpFile, `${JSON.stringify(lessons, null, 2)}\n`, "utf8");
   await rename(tmpFile, dataFile);
 }
 
 function sanitizePatch(patch) {
   const allowed = [
-    "auditNotes",
-    "grade",
-    "items",
-    "learningOutcomes",
-    "qualityScore",
-    "reviewer",
-    "sourceText",
+    "activeVisualId",
+    "analogy",
+    "checks",
+    "keyIdea",
+    "level",
+    "misconceptions",
+    "notes",
+    "shortExplanation",
     "status",
-    "subject",
     "title",
-    "topics"
+    "topic",
+    "topics",
+    "visuals"
   ];
 
   return Object.fromEntries(

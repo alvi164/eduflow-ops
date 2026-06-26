@@ -2,14 +2,14 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readFile, stat } from "node:fs/promises";
-import { generateAssessment } from "./src/ai.js";
+import { generateVisualLesson } from "./src/ai.js";
 import { loadEnv } from "./src/env.js";
 import {
-  createPack,
-  deletePack,
-  getPack,
-  listPacks,
-  updatePack
+  createLesson,
+  deleteLesson,
+  getLesson,
+  listLessons,
+  updateLesson
 } from "./src/storage.js";
 
 loadEnv();
@@ -17,6 +17,9 @@ loadEnv();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const publicDir = path.join(__dirname, "public");
+const vendorFiles = new Map([
+  ["/vendor/three.module.js", path.join(__dirname, "node_modules", "three", "build", "three.module.js")]
+]);
 const port = Number.parseInt(process.env.PORT || "3000", 10);
 
 const contentTypes = {
@@ -37,6 +40,11 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
+    if (url.pathname.startsWith("/vendor/")) {
+      await serveVendor(response, url.pathname);
+      return;
+    }
+
     await serveStatic(response, url.pathname);
   } catch (error) {
     console.error(error);
@@ -48,7 +56,7 @@ const server = http.createServer(async (request, response) => {
 });
 
 server.listen(port, () => {
-  console.log(`EduFlow AssessmentOps running at http://localhost:${port}`);
+  console.log(`EduFlow Visual Engine running at http://localhost:${port}`);
 });
 
 async function handleApi(request, response, url) {
@@ -63,48 +71,63 @@ async function handleApi(request, response, url) {
     return;
   }
 
-  if (method === "GET" && url.pathname === "/api/packs") {
-    sendJson(response, 200, { packs: await listPacks() });
+  if (method === "GET" && url.pathname === "/api/lessons") {
+    sendJson(response, 200, { lessons: await listLessons() });
     return;
   }
 
-  if (method === "POST" && url.pathname === "/api/generate") {
+  if (method === "POST" && url.pathname === "/api/explain") {
     const input = await readJsonBody(request);
-    const pack = await generateAssessment(input);
-    const saved = await createPack(pack);
-    sendJson(response, 201, { pack: saved });
+    const lesson = await generateVisualLesson(input);
+    const saved = await createLesson(lesson);
+    sendJson(response, 201, { lesson: saved });
     return;
   }
 
-  const packMatch = url.pathname.match(/^\/api\/packs\/([^/]+)$/);
-  if (packMatch && method === "GET") {
-    const pack = await getPack(packMatch[1]);
-    if (!pack) {
-      sendJson(response, 404, { error: "Assessment pack not found" });
+  const lessonMatch = url.pathname.match(/^\/api\/lessons\/([^/]+)$/);
+  if (lessonMatch && method === "GET") {
+    const lesson = await getLesson(lessonMatch[1]);
+    if (!lesson) {
+      sendJson(response, 404, { error: "Visual lesson not found" });
       return;
     }
-    sendJson(response, 200, { pack });
+    sendJson(response, 200, { lesson });
     return;
   }
 
-  if (packMatch && method === "PATCH") {
+  if (lessonMatch && method === "PATCH") {
     const patch = await readJsonBody(request);
-    const pack = await updatePack(packMatch[1], patch);
-    if (!pack) {
-      sendJson(response, 404, { error: "Assessment pack not found" });
+    const lesson = await updateLesson(lessonMatch[1], patch);
+    if (!lesson) {
+      sendJson(response, 404, { error: "Visual lesson not found" });
       return;
     }
-    sendJson(response, 200, { pack });
+    sendJson(response, 200, { lesson });
     return;
   }
 
-  if (packMatch && method === "DELETE") {
-    const deleted = await deletePack(packMatch[1]);
-    sendJson(response, deleted ? 204 : 404, deleted ? null : { error: "Assessment pack not found" });
+  if (lessonMatch && method === "DELETE") {
+    const deleted = await deleteLesson(lessonMatch[1]);
+    sendJson(response, deleted ? 204 : 404, deleted ? null : { error: "Visual lesson not found" });
     return;
   }
 
   sendJson(response, 404, { error: "Route not found" });
+}
+
+async function serveVendor(response, pathname) {
+  const filePath = vendorFiles.get(pathname);
+  if (!filePath) {
+    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("Not found");
+    return;
+  }
+
+  response.writeHead(200, {
+    "Content-Type": "text/javascript; charset=utf-8",
+    "Cache-Control": "public, max-age=86400"
+  });
+  response.end(await readFile(filePath));
 }
 
 async function serveStatic(response, pathname) {
