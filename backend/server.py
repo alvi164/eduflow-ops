@@ -1,4 +1,4 @@
-﻿"""
+"""
 EduFlow AssessmentOps backend API.
 
 This Flask server is the local prototype companion for the UiPath Maestro BPMN
@@ -31,9 +31,18 @@ load_dotenv(BACKEND_ENV_FILE)
 BACKEND_PORT = int(os.getenv("PORT", "5000")) if BACKEND_ENV_EXISTS else 5000
 DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o") if BACKEND_ENV_EXISTS else "gpt-4o"
 load_dotenv(REPO_DIR / ".env", override=False)
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://127.0.0.1:8080,http://localhost:8080",
+    ).split(",")
+    if origin.strip()
+]
+BACKEND_DEBUG = os.getenv("FLASK_DEBUG", "0") == "1"
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/api/*": {"origins": ALLOWED_ORIGINS}})
 
 OPENAI_API_URL = "https://api.openai.com/v1/responses"
 QUALITY_THRESHOLD = 70
@@ -399,14 +408,29 @@ def local_rewrite(questions: list[dict[str, Any]], feedback: list[Any]) -> list[
     rewritten = []
     for index, question in enumerate(questions, start=1):
         item = dict(question)
-        item["question"] = clean_text(item.get("question", "")) or f"Improved question {index}?"
-        item["explanation"] = (
-            clean_text(item.get("explanation", ""))
-            or f"Rewritten after validator feedback: {feedback_text[:120]}"
-        )
+        item["question"] = clean_text(item.get("question", ""))
+        if len(item["question"]) < 12:
+            item["question"] = f"Which statement best explains concept {index}?"
+
+        item["explanation"] = clean_text(item.get("explanation", ""))
+        if len(item["explanation"]) < 20:
+            item["explanation"] = (
+                "This revised explanation addresses validator feedback"
+                f" and clarifies the correct answer. {feedback_text[:80]}"
+            ).strip()
+
         if not isinstance(item.get("options"), list) or len(item["options"]) != 4:
             item["options"] = ["A valid answer", "Distractor 1", "Distractor 2", "Distractor 3"]
             item["answer"] = "A valid answer"
+
+        item["options"] = [clean_text(option) for option in item["options"][:4]]
+        item["answer"] = clean_text(item.get("answer", ""))
+        if item["answer"] not in item["options"]:
+            item["answer"] = item["options"][0]
+
+        difficulty = clean_text(item.get("difficulty", "medium")).lower()
+        item["difficulty"] = difficulty if difficulty in {"easy", "medium", "hard"} else "medium"
+        item["topic"] = clean_text(item.get("topic", "")) or "General"
         rewritten.append(item)
     return rewritten
 
@@ -537,4 +561,5 @@ def error_response(message: str, status_code: int) -> tuple[Any, int]:
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=BACKEND_PORT, debug=True)
+    app.run(host="127.0.0.1", port=BACKEND_PORT, debug=BACKEND_DEBUG)
+

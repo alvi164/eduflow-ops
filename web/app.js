@@ -1,4 +1,5 @@
-﻿const API_BASE_URL = "http://127.0.0.1:5000";
+const API_BASE_URL = "http://127.0.0.1:5000";
+const MAX_REWRITE_ATTEMPTS = 2;
 
 const stageOrder = ["intake", "topic", "quiz", "validation", "review", "export"];
 
@@ -146,16 +147,8 @@ async function handleGenerateQuiz(event) {
     state.questions = generated.questions || [];
     setStage("quiz", "passed");
 
-    setStage("validation", "processing");
-    const validation = await requestJson("/api/validate-quiz", {
-      questions: state.questions
-    });
-    applyValidation(validation);
+    const validation = await validateWithRewriteLoop();
     setStage("validation", validation.passed ? "passed" : "failed");
-
-    if (!validation.passed) {
-      showToast("Validator found issues. Rewrite or human review would be triggered in Maestro.");
-    }
 
     setStage("review", "waiting-for-human");
     showView("review");
@@ -175,6 +168,38 @@ function applyValidation(validation) {
     score: Number(validation.score || 0),
     feedback: Array.isArray(validation.feedback) ? validation.feedback : []
   };
+}
+
+async function validateWithRewriteLoop() {
+  let validation = null;
+
+  for (let attempt = 0; attempt <= MAX_REWRITE_ATTEMPTS; attempt += 1) {
+    setStage("validation", "processing");
+    validation = await requestJson("/api/validate-quiz", {
+      questions: state.questions
+    });
+    applyValidation(validation);
+
+    if (validation.passed || attempt === MAX_REWRITE_ATTEMPTS) {
+      break;
+    }
+
+    showToast(`Quality score ${validation.score}%. Rewrite attempt ${attempt + 1} started.`);
+    setStage("quiz", "processing");
+    const rewritten = await requestJson("/api/rewrite-quiz", {
+      questions: state.questions,
+      feedback: validation.feedback,
+      topics: state.topics
+    });
+    state.questions = rewritten.questions || state.questions;
+    setStage("quiz", "passed");
+  }
+
+  if (!validation.passed) {
+    showToast("Validator still found issues after rewrite attempts. Human review is required.");
+  }
+
+  return validation;
 }
 
 async function approveAllQuestions() {
@@ -520,3 +545,4 @@ function escapeHtml(value) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 }
+
