@@ -1,0 +1,26 @@
+# One-command demo:  docker compose up --build
+# Dashboard: http://127.0.0.1:8080/web/   API: http://127.0.0.1:5000/api/health
+# No key required: without OPENAI_API_KEY the API uses its local fallback mode.
+# To enable OpenAI, export OPENAI_API_KEY in your shell or a local (uncommitted)
+# .env file next to this compose file. Never commit a real key.
+services:
+  api:
+    build: .
+    image: eduflow-ops:local
+    environment:
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-gpt-4o}"
+      HOST: "0.0.0.0"
+      PORT: "5000"
+      CORS_ORIGINS: "http://127.0.0.1:8080,http://localhost:8080"
+    ports:
+      - "5000:5000"
+
+  web:
+    image: eduflow-ops:local
+    depends_on:
+      api:
+        condition: service_healthy
+    command: ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0"]
+    ports:
+      - "8080:8080"

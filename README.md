@@ -18,6 +18,60 @@ EduFlow AssessmentOps accepts raw lesson notes or chapter summaries and produces
 
 UiPath is the orchestration and governance layer. The web dashboard is only the teacher-facing intake, review, and export surface. The real process is modeled in UiPath Maestro BPMN with Agent Builder agents, API Workflows, gateways, retry loops, and a human review User Task.
 
+## Quickstart (Docker, one command)
+
+No Python setup and no API key needed for the demo — without a key the
+backend runs in deterministic local-fallback mode:
+
+```bash
+git clone https://github.com/alvi164/eduflow-ops.git
+cd eduflow-ops
+docker compose up --build
+```
+
+Then open the dashboard at <http://127.0.0.1:8080/web/> and check the API at
+<http://127.0.0.1:5000/api/health>. To use real OpenAI responses, export
+`OPENAI_API_KEY` in your shell (or a local, uncommitted `.env` next to
+`docker-compose.yml`) before starting; never commit a real key.
+
+## Demo / Sample Output
+
+> Screenshots: _placeholder — add dashboard screenshots under `docs/` and
+> link them here (intake form, pipeline tracker, quiz review, export)._
+
+A full example quiz pack lives in
+[`samples/sample_output.json`](samples/sample_output.json) (input:
+[`samples/sample_input.md`](samples/sample_input.md)). Excerpt:
+
+```json
+{
+  "metadata": {
+    "title": "Newton's Laws of Motion Quiz Pack",
+    "subject": "Physics",
+    "difficulty": "mixed",
+    "question_count": 10,
+    "quality_score": 88
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which statement best describes Newton's First Law?",
+      "options": ["Objects resist changes in their state of motion unless acted on by an unbalanced force.", "..."],
+      "answer": "Objects resist changes in their state of motion unless acted on by an unbalanced force.",
+      "difficulty": "easy"
+    }
+  ]
+}
+```
+
+Health check sample:
+
+```bash
+curl http://127.0.0.1:5000/api/health
+# {"model": "gpt-4o", "ok": true, "openai_configured": false,
+#  "service": "EduFlow AssessmentOps API"}
+```
+
 ## UiPath Maestro BPMN Flow
 
 ```text
@@ -85,12 +139,15 @@ END
 ## Repository Structure
 
 ```text
-eduflow-assessmentops/
+eduflow-ops/
 |-- README.md
 |-- LICENSE
 |-- .gitignore
 |-- ARCHITECTURE.md
-|-- CODING_AGENT_LOG.md
+|-- CONTRIBUTING.md
+|-- SECURITY.md
+|-- Dockerfile
+|-- docker-compose.yml
 |-- web/
 |   |-- index.html
 |   |-- styles.css
@@ -99,8 +156,11 @@ eduflow-assessmentops/
 |       `-- logo.svg
 |-- backend/
 |   |-- server.py
+|   |-- validation.py
 |   |-- requirements.txt
 |   `-- .env.example
+|-- tests/
+|   `-- test_server.py
 |-- prompts/
 |   |-- topic_parser.md
 |   |-- quiz_generator.md
@@ -113,6 +173,8 @@ eduflow-assessmentops/
 |   |-- sample_input.md
 |   `-- sample_output.json
 `-- docs/
+    |-- CODING_AGENT_LOG.md
+    |-- REFACTOR_PLAN.md
     |-- submission_checklist.md
     |-- devpost_description.md
     `-- presentation_outline.md
@@ -123,8 +185,8 @@ eduflow-assessmentops/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/eduflow-assessmentops.git
-cd eduflow-assessmentops
+git clone https://github.com/alvi164/eduflow-ops.git
+cd eduflow-ops
 ```
 
 ### 2. Create a Python virtual environment
@@ -200,6 +262,7 @@ http://127.0.0.1:8080/web/
 
 | Endpoint | Purpose |
 | --- | --- |
+| `GET /api/health` | Service status, model, and whether OpenAI is configured. |
 | `POST /api/parse-topics` | Extract topics and learning objectives from raw lesson text. |
 | `POST /api/generate-quiz` | Generate quiz questions, answers, explanations, and difficulty labels. |
 | `POST /api/validate-quiz` | Run coded validation for quality, coverage, and balance. |
@@ -231,15 +294,18 @@ This repository includes the runnable prototype and implementation guides, but t
 
 This project intentionally documents coding-agent assistance for the UiPath AgentHack bonus criteria. Codex was used to help plan the repository structure, generate implementation files, draft documentation, and keep an evidence log.
 
-Evidence is saved in:
-
-```text
-CODING_AGENT_LOG.md
-```
+Evidence is saved in [`docs/CODING_AGENT_LOG.md`](docs/CODING_AGENT_LOG.md).
 
 Additional screenshots or terminal logs can be added under `docs/` during final submission preparation.
 
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup, tests, and PR guidelines.
+The backend split plan is in [`docs/REFACTOR_PLAN.md`](docs/REFACTOR_PLAN.md).
+
 ## Security Notes
+
+See [`SECURITY.md`](SECURITY.md) for how to report vulnerabilities.
 
 - Never commit `.env` or real API keys.
 - Keep OpenAI calls in `backend/server.py` or UiPath API Workflows.

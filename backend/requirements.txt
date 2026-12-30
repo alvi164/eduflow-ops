@@ -1,4 +1,6 @@
-Flask==3.0.3
-flask-cors==4.0.1
-python-dotenv==1.0.1
-requests==2.32.3
+# Conservative compatible ranges: allow patch/minor security fixes within the
+# tested major lines, block unreviewed major upgrades (Dependabot proposes those).
+Flask>=3.1,<3.2
+flask-cors>=5.0,<6.0
+python-dotenv>=1.0.1,<2.0
+requests>=2.32.3,<2.33
